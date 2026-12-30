@@ -10,6 +10,7 @@ export default function TeamLayout({ children }: { children: ReactNode }) {
         <strong>PaperTrail</strong>
         <nav>
           <Link href="/">Orders</Link>
+          <Link href="/today">Today's 10</Link>
         </nav>
         <span className="muted">Today is {formatDate(today())}</span>
       </header>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import type { Action, Stage } from "@/generated/prisma/enums";
 
 const NAME_KEY = "papertrail-name";
@@ -13,14 +13,17 @@ export function OrderActions({ reference, stage, nextLabel }: Props) {
   const [by, setBy] = useState("");
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
+  const [sending, setSending] = useState(false);
+  // Stays true until the refreshed order is on screen, so nobody can act on the old one.
+  const [refreshing, startRefresh] = useTransition();
+  const saving = sending || refreshing;
 
   // Read after the first render, because localStorage doesn't exist on the server.
   useEffect(() => setBy(localStorage.getItem(NAME_KEY) ?? ""), []);
 
   async function send(action: Action) {
     if (!by.trim()) return setError("Enter your name first.");
-    setSaving(true);
+    setSending(true);
     setError("");
     try {
       const response = await fetch(`/api/orders/${encodeURIComponent(reference)}/actions`, {
@@ -30,11 +33,12 @@ export function OrderActions({ reference, stage, nextLabel }: Props) {
       });
       if (!response.ok) return setError((await response.json()).error);
       localStorage.setItem(NAME_KEY, by.trim());
-      router.refresh();
+      setReason("");
+      startRefresh(() => router.refresh());
     } catch {
       setError("Couldn't reach the server. Please try again.");
     } finally {
-      setSaving(false);
+      setSending(false);
     }
   }
 

@@ -49,7 +49,6 @@ export default async function OrderPage({ params }: Props) {
         <p>This order has been delivered, so there is nothing left to do.</p>
       ) : (
         <OrderActions
-          key={order.stage}
           reference={order.reference}
           stage={order.stage}
           nextLabel={next && STAGE_LABELS[next]}

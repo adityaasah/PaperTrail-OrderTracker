@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Stage {
+  RECEIVED
+  DOCS_CHECKED
+  SUBMITTED
+  ISSUED
+  DELIVERED
+  ON_HOLD
+}
+
+enum Service {
+  POLICE_CERT
+  APOSTILLE
+  FINGERPRINT
+}
+
+enum Action {
+  ADVANCE
+  HOLD
+  RELEASE
+}
+
+// Calendar dates are stored as "YYYY-MM-DD" text. They have no time or time
+// zone, so storing them as timestamps could shift them by a day.
+model Order {
+  id           Int            @id @default(autoincrement())
+  reference    String         @unique
+  customerName String
+  email        String
+  service      Service
+  receivedOn   String
+  stage        Stage
+  stageSince   String
+  neededBy     String?
+  heldFrom     Stage?
+  holdReason   String?
+  history      HistoryEntry[]
+}
+
+model HistoryEntry {
+  id        Int      @id @default(autoincrement())
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId   Int
+  at        DateTime
+  by        String
+  action    Action
+  fromStage Stage
+  toStage   Stage
+  note      String?
+
+  @@index([orderId])
+}
